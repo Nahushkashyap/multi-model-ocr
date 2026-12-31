@@ -1,0 +1,52 @@
+# Multi-Model OCR System - both services.
+#
+#   docker compose up --build                             web demo, all engines
+#   docker compose run --rm ocr-batch jobs/offline.ip1    offline batch
+#   docker compose up -d ocr-python                       engines only
+#   docker compose run --rm ocr-batch jobs/engines.ip2    full batch
+
+services:
+
+  ocr-python:
+    build: ./python
+    image: multi-model-ocr-python
+    ports:
+      - "8000:8000"
+    volumes:
+      # Keeps the EasyOCR and docTR weights between runs; the first call
+      # downloads a few hundred megabytes.
+      - easyocr-weights:/root/.EasyOCR
+      - doctr-weights:/root/.cache
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  ocr-app:
+    build: .
+    image: multi-model-ocr-app
+    ports:
+      - "8080:8080"
+    environment:
+      OCR_PYTHON_URL: http://ocr-python:8000
+    depends_on:
+      ocr-python:
+        condition: service_healthy
+
+  # Batch runs. Deliberately has no depends_on: starting this on its own leaves
+  # the Python service unreachable, which is the scenario .ip1 demonstrates.
+  ocr-batch:
+    build: .
+    image: multi-model-ocr-app
+    profiles: ["batch"]
+    working_dir: /data
+    volumes:
+      - ./:/data
+    environment:
+      OCR_PYTHON_URL: http://ocr-python:8000
+
+volumes:
+  easyocr-weights:
+  doctr-weights:

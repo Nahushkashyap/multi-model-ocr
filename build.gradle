@@ -1,0 +1,45 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.1.2'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'io.github.nahushkashyap'
+version = '0.0.1-SNAPSHOT'
+description = 'multi-model-ocr'
+
+// Java 21 (LTS), so it builds with a widely installed JDK.
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+    // PDF rasterisation. Every other input format (PNG, JPEG, TIFF, BMP, GIF, WBMP)
+    // is handled by javax.imageio from the JDK, with no dependency at all.
+    implementation 'org.apache.pdfbox:pdfbox:3.0.7'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+// Batch mode: ./gradlew runBatch -Pip=jobs/offline.ip1
+tasks.register('runBatch', JavaExec) {
+    group = 'application'
+    description = 'Runs the OCR pipeline over an .ip input file and writes the .op output file.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'io.github.nahushkashyap.ocr.OcrApplication'
+    args = [project.findProperty('ip') ?: 'jobs/offline.ip1']
+}

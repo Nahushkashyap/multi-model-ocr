@@ -1,0 +1,11 @@
+.git
+.gradle
+build
+bin
+.idea
+python/.venv
+python/__pycache__
+**/__pycache__
+*.zip
+*.docx
+docs

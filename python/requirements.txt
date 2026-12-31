@@ -1,0 +1,24 @@
+# Python side of the Multi-Model OCR System
+#
+# Install into a virtual environment built with Python 3.12:
+#     python3.12 -m venv python/.venv
+#     python/.venv/bin/python -m pip install -r python/requirements.txt
+#
+# Tesseract itself is a native program, not a Python package. Install it with
+# your system package manager, together with the language data:
+#     macOS:          brew install tesseract tesseract-lang
+#     Debian/Ubuntu:  sudo apt install tesseract-ocr tesseract-ocr-hin
+#
+# Versions are pinned to what this project was built and tested against.
+# torch and torchvision account for roughly 2 GB of the install; they are
+# required only by the EasyOCR and docTR engines, not by Tesseract.
+
+fastapi==0.162.0
+uvicorn[standard]==0.54.0
+python-multipart==0.0.33
+pillow==13.0.0
+numpy==2.5.4
+pytesseract==0.3.13
+opencv-python-headless==5.0.0.93
+easyocr==1.7.2
+python-doctr[torch]==1.1.0

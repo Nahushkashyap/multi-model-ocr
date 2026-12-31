@@ -1,0 +1,52 @@
+# =====================================================================
+# Multi-Model OCR System - sample input file 2
+#
+# These jobs use real documents and need the Python OCR service running:
+#
+#     python/.venv/bin/python -m uvicorn ocr_service:app --app-dir python --port 8000
+#     ./gradlew runBatch -Pip=jobs/engines.ip2
+#
+# Each job exercises a different branch of StrategyFactory:
+#
+#   JOB 1  FAST + EN         -> Tesseract, the engine from Smith (2007)
+#   JOB 2  MULTILINGUAL      -> EasyOCR, Devanagari mixed with Latin
+#   JOB 3  ACCURATE          -> docTR; Tesseract returns nothing at all on
+#                               this scan, which is why the mode exists
+#   JOB 4  FAST on a PDF     -> two pages, read one at a time through the
+#                               document Iterator
+#   JOB 5  OFFLINE           -> the same page as JOB 1 through the built-in
+#                               Java recogniser, for comparison
+#
+# With the Python service stopped, jobs 1-4 fall back to the Java
+# recogniser and the output file records it. Nothing errors.
+# =====================================================================
+
+JOB 1
+MODE FAST
+LANG EN
+FILE ../samples/clean-english.png
+EXPECTED An Overview of the Tesseract OCR Engine Pattern Recognition Project 2026
+
+JOB 2
+MODE MULTILINGUAL
+LANG HI_EN
+FILE ../samples/hindi-english.png
+EXPECTED नमस्ते दुनिया Hello World भारत BITS Pilani 2026
+
+JOB 3
+MODE ACCURATE
+LANG EN
+FILE ../samples/noisy-scan.png
+EXPECTED Optical Character Recognition degraded scan sample
+
+JOB 4
+MODE FAST
+LANG EN
+FILE ../samples/two-page.pdf
+EXPECTED An Overview of the Tesseract OCR Engine Pattern Recognition Project 2026
+
+JOB 5
+MODE OFFLINE
+LANG EN
+FILE ../samples/clean-english.png
+EXPECTED An Overview of the Tesseract OCR Engine Pattern Recognition Project 2026
